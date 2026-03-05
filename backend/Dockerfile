@@ -6,7 +6,7 @@
 #   docker build -f backend/Dockerfile -t feedsystem-backend:worker --target worker .
 #
 
-ARG GO_VERSION=1.24.5
+ARG GO_VERSION=1.25.6
 
 FROM golang:${GO_VERSION} AS build
 WORKDIR /src/backend
