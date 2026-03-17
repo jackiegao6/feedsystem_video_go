@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   mysql:
     image: mysql:8.0
@@ -9,7 +7,7 @@ services:
       MYSQL_DATABASE: "feedsystem"
       TZ: "Asia/Shanghai"
     ports:
-      - "3307:3306"
+      - "13306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     command:
@@ -27,7 +25,7 @@ services:
     restart: always
     command: ["redis-server", "--appendonly", "yes", "--requirepass", "123456"]
     ports:
-      - "6379:6379"
+      - "16379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -58,9 +56,14 @@ services:
       context: .
       dockerfile: backend/Dockerfile
       target: api
+      args:
+        HTTP_PROXY: http://172.22.128.1:7890
+        HTTPS_PROXY: http://172.22.128.1:7890
+        NO_PROXY: localhost,127.0.0.1,::1,mysql,redis,rabbitmq
+        GOPROXY: https://goproxy.cn,direct
     restart: always
     ports:
-      - "8080:8080"
+      - "18080:8080"
     volumes:
       - ./backend/configs/config.docker.yaml:/app/configs/config.yaml:ro
       - backend_uploads:/app/.run/uploads
@@ -77,6 +80,11 @@ services:
       context: .
       dockerfile: backend/Dockerfile
       target: worker
+      args:
+        HTTP_PROXY: http://172.22.128.1:7890
+        HTTPS_PROXY: http://172.22.128.1:7890
+        NO_PROXY: localhost,127.0.0.1,::1,mysql,redis,rabbitmq
+        GOPROXY: https://goproxy.cn,direct
     restart: always
     volumes:
       - ./backend/configs/config.docker.yaml:/app/configs/config.yaml:ro
@@ -94,7 +102,7 @@ services:
       dockerfile: frontend/Dockerfile
     restart: always
     ports:
-      - "5173:80"
+      - "15173:80"
     depends_on:
       - backend
 
@@ -103,4 +111,3 @@ volumes:
   redis_data:
   rabbitmq_data:
   backend_uploads:
-

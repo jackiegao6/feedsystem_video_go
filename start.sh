@@ -30,7 +30,7 @@ FRONTEND_SCRIPT="${FRONTEND_SCRIPT:-dev}"
 # redis:
 # - If you already run Redis elsewhere, this will detect it (when redis-cli exists) and skip.
 REDIS_HOST="${REDIS_HOST:-127.0.0.1}"
-REDIS_PORT="${REDIS_PORT:-6379}"
+REDIS_PORT="${REDIS_PORT:-16379}"
 REDIS_CONF="${REDIS_CONF:-}"
 
 require_dir() {
