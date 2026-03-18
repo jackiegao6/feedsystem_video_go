@@ -36,6 +36,7 @@ const (
 	popularityBindingKey = "video.popularity.*"
 )
 
+// 把对外接口和异步落库、热度更新拆开了
 func main() {
 	// 加载配置
 	log.Printf("Loading config from configs/config.yaml")

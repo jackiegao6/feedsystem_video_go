@@ -14,10 +14,11 @@ import (
 	"gorm.io/gorm"
 )
 
+// 负责总路由
 func SetRouter(db *gorm.DB, cache *rediscache.Client, rmq *rabbitmq.RabbitMQ) *gin.Engine {
 	r := gin.Default()
 	r.Static("/static", "./.run/uploads")
-	// account
+	// account 处理注册、登录、改密、查询、登出、改名
 	accountRepository := account.NewAccountRepository(db)
 	accountService := account.NewAccountService(accountRepository, cache)
 	accountHandler := account.NewAccountHandler(accountService)
@@ -35,7 +36,7 @@ func SetRouter(db *gorm.DB, cache *rediscache.Client, rmq *rabbitmq.RabbitMQ) *g
 		protectedAccountGroup.POST("/logout", accountHandler.Logout)
 		protectedAccountGroup.POST("/rename", accountHandler.Rename)
 	}
-	// video
+	// video 上传视频 上传封面 todo 发布视频 作者视频列表 详情
 	videoRepository := video.NewVideoRepository(db)
 	popularityMQ, err := rabbitmq.NewPopularityMQ(rmq)
 	if err != nil {
@@ -56,7 +57,7 @@ func SetRouter(db *gorm.DB, cache *rediscache.Client, rmq *rabbitmq.RabbitMQ) *g
 		protectedVideoGroup.POST("/uploadCover", videoHandler.UploadCover)
 		protectedVideoGroup.POST("/publish", videoHandler.PublishVideo)
 	}
-	// like
+	// like 点赞 取消点赞 是否已点赞 我的点赞列表
 	likeMQ, err := rabbitmq.NewLikeMQ(rmq)
 	if err != nil {
 		log.Printf("LikeMQ init failed (mq disabled): %v", err)
@@ -74,7 +75,7 @@ func SetRouter(db *gorm.DB, cache *rediscache.Client, rmq *rabbitmq.RabbitMQ) *g
 		protectedLikeGroup.POST("/isLiked", likeHandler.IsLiked)
 		protectedLikeGroup.POST("/listMyLikedVideos", likeHandler.ListMyLikedVideos)
 	}
-	// comment
+	// comment 评论发布 删除 列表
 	commentRepository := video.NewCommentRepository(db)
 	commentMQ, err := rabbitmq.NewCommentMQ(rmq)
 	if err != nil {
@@ -93,7 +94,7 @@ func SetRouter(db *gorm.DB, cache *rediscache.Client, rmq *rabbitmq.RabbitMQ) *g
 		protectedCommentGroup.POST("/publish", commentHandler.PublishComment)
 		protectedCommentGroup.POST("/delete", commentHandler.DeleteComment)
 	}
-	// social
+	// social 关注 取关 粉丝列表 关注列表
 	socialMQ, err := rabbitmq.NewSocialMQ(rmq)
 	if err != nil {
 		log.Printf("SocialMQ init failed (mq disabled): %v", err)
@@ -111,7 +112,7 @@ func SetRouter(db *gorm.DB, cache *rediscache.Client, rmq *rabbitmq.RabbitMQ) *g
 		protectedSocialGroup.POST("/getAllFollowers", socialHandler.GetAllFollowers)
 		protectedSocialGroup.POST("/getAllVloggers", socialHandler.GetAllVloggers)
 	}
-	// feed
+	// feed 首页流 最新、按点赞数、按关注、按热度
 	feedRepository := feed.NewFeedRepository(db)
 	feedService := feed.NewFeedService(feedRepository, likeRepository, cache)
 	feedHandler := feed.NewFeedHandler(feedService)

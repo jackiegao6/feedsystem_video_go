@@ -11,6 +11,7 @@ import (
 	"gorm.io/gorm"
 )
 
+// 负责数据库初始化和迁移
 func NewDB(dbcfg config.DatabaseConfig) (*gorm.DB, error) {
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=utf8mb4&parseTime=True&loc=Local",
 		dbcfg.User, dbcfg.Password, dbcfg.Host, dbcfg.Port, dbcfg.DBName)
