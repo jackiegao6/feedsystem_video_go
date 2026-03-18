@@ -72,12 +72,12 @@ func (s *SocialService) GetAllFollowers(ctx context.Context, VloggerID uint) ([]
 	return s.repo.GetAllFollowers(ctx, VloggerID)
 }
 
-func (s *SocialService) GetAllVloggers(ctx context.Context, FollowerID uint) ([]*account.Account, error) {
+func (s *SocialService) GetAllFans(ctx context.Context, FollowerID uint) ([]*account.Account, error) {
 	_, err := s.accountrepo.FindByID(ctx, FollowerID)
 	if err != nil {
 		return nil, err
 	}
-	return s.repo.GetAllVloggers(ctx, FollowerID)
+	return s.repo.GetAllFans(ctx, FollowerID)
 }
 
 func (s *SocialService) IsFollowed(ctx context.Context, social *Social) (bool, error) {

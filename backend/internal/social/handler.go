@@ -109,7 +109,7 @@ func (h *SocialHandler) GetAllVloggers(c *gin.Context) {
 		followerID = accountID
 	}
 
-	vloggers, err := h.service.GetAllVloggers(c.Request.Context(), followerID)
+	vloggers, err := h.service.GetAllFans(c.Request.Context(), followerID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

@@ -109,7 +109,7 @@ func (h *AccountHandler) Login(c *gin.Context) {
 		return
 	}
 	if token, err := h.accountService.Login(c.Request.Context(), req.Username, req.Password); err != nil {
-		c.JSON(500, gin.H{"error": err.Error()})
+		c.JSON(401, gin.H{"error": err.Error()})
 		return
 	} else {
 		c.JSON(200, gin.H{"token": token})

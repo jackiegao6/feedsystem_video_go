@@ -15,16 +15,19 @@ func NewSocialRepository(db *gorm.DB) *SocialRepository {
 	return &SocialRepository{db: db}
 }
 
+// Follow 关注
 func (r *SocialRepository) Follow(ctx context.Context, social *Social) error {
 	return r.db.WithContext(ctx).Create(social).Error
 }
 
+// Unfollow 取关
 func (r *SocialRepository) Unfollow(ctx context.Context, social *Social) error {
 	return r.db.WithContext(ctx).
 		Where("follower_id = ? AND vlogger_id = ?", social.FollowerID, social.VloggerID).
 		Delete(&Social{}).Error
 }
 
+// GetAllFollowers 查所有的关注用户
 func (r *SocialRepository) GetAllFollowers(ctx context.Context, VloggerID uint) ([]*account.Account, error) {
 	var relations []Social
 	if err := r.db.WithContext(ctx).
@@ -52,7 +55,8 @@ func (r *SocialRepository) GetAllFollowers(ctx context.Context, VloggerID uint) 
 	return followers, nil
 }
 
-func (r *SocialRepository) GetAllVloggers(ctx context.Context, FollowerID uint) ([]*account.Account, error) {
+// GetAllFans 查所有的粉丝用户
+func (r *SocialRepository) GetAllFans(ctx context.Context, FollowerID uint) ([]*account.Account, error) {
 	var relations []Social
 	if err := r.db.WithContext(ctx).
 		Model(&Social{}).
@@ -79,6 +83,7 @@ func (r *SocialRepository) GetAllVloggers(ctx context.Context, FollowerID uint) 
 	return vloggers, nil
 }
 
+// IsFollowed 判断关注关系
 func (r *SocialRepository) IsFollowed(ctx context.Context, social *Social) (bool, error) {
 	var count int64
 	if err := r.db.WithContext(ctx).

@@ -30,6 +30,7 @@ func NewAccountService(accountRepository *AccountRepository, cache *rediscache.C
 }
 
 func (as *AccountService) CreateAccount(ctx context.Context, account *Account) error {
+	// 避免密码明文存
 	passwordHash, err := bcrypt.GenerateFromPassword([]byte(account.Password), bcrypt.DefaultCost)
 	if err != nil {
 		return err
@@ -122,9 +123,11 @@ func (as *AccountService) Login(ctx context.Context, username, password string) 
 	if err != nil {
 		return "", err
 	}
+	// 把token写到DB
 	if err := as.accountRepository.Login(ctx, account.ID, token); err != nil {
 		return "", err
 	}
+	// 把token写到redis
 	if as.cache != nil {
 		cacheCtx, cancel := context.WithTimeout(ctx, 50*time.Millisecond)
 		defer cancel()
