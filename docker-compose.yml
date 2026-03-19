@@ -51,6 +51,18 @@ services:
       timeout: 5s
       retries: 20
 
+
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: portainer
+    restart: always
+    ports:
+      - "9443:9443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+
+
   backend:
     build:
       context: .
@@ -111,3 +123,4 @@ volumes:
   redis_data:
   rabbitmq_data:
   backend_uploads:
+  portainer_data:
